@@ -16,7 +16,9 @@ export default function MainLayout({ children }: { children: ReactNode }) {
    * subscribe to the one global store and render every toast twice, so the
    * layout stands down on that route instead of competing.
    */
-  const staged = usePathname() === "/";
+  const pathname = usePathname();
+  const staged = pathname === "/";
+  const persianToaster = pathname === "/play/toast/fa";
 
   useEffect(() => {
     const saved = localStorage.getItem("sileo-docs-theme");
@@ -35,7 +37,11 @@ export default function MainLayout({ children }: { children: ReactNode }) {
   return (
     <ThemeContext.Provider value={dark}>
       <div className="min-h-dvh w-full flex flex-col bg-background text-foreground">
-        {!staged && <Toaster position="top-center" offset={8} theme={dark ? "dark" : "light"} />}
+        {!staged && (
+          <div dir={persianToaster ? "rtl" : "ltr"}>
+            <Toaster position="top-center" offset={8} theme={dark ? "dark" : "light"} />
+          </div>
+        )}
 
         <div className="max-w-4xl w-full mx-auto px-6 flex-1 flex flex-col">
           <Nav dark={dark} onToggleDark={() => setDark((d) => !d)} />

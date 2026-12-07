@@ -81,6 +81,8 @@ export interface DynamicIslandProps {
   defaultOpen?: boolean;
   /** Called whenever the island wants to open or close. */
   onOpenChange?: (open: boolean) => void;
+  /** Called after the island finishes its exit animation. */
+  onExitComplete?: () => void;
   /** Distance from the top of the viewport. */
   offset?: number | string | { top?: number | string };
   /** Maximum expanded width in pixels. */
@@ -130,6 +132,7 @@ export function DynamicIsland({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
+  onExitComplete,
   offset,
   maxWidth = EXPANDED_MAX_WIDTH,
   minWidth = COMPACT_MIN_WIDTH,
@@ -175,7 +178,7 @@ export function DynamicIsland({
   const filterId = `sileo-island-${bodyId.replace(/:/g, "")}-goo`;
 
   useLayoutEffect(() => {
-    if (open) return;
+    if (!visible) return;
     const el = headerContentRef.current;
     if (!el) return;
 
@@ -195,7 +198,7 @@ export function DynamicIsland({
       cancelAnimationFrame(raf);
       observer.disconnect();
     };
-  }, [open, visible]);
+  }, [visible]);
 
   useLayoutEffect(() => {
     if (!expandable) {
@@ -282,7 +285,7 @@ export function DynamicIsland({
 
   return (
     <div ref={hostRef} data-sileo-island className={className} style={hostStyle}>
-      <AnimatePresence>
+      <AnimatePresence onExitComplete={onExitComplete}>
         {visible && (
           <motion.div
             data-sileo-island-presence

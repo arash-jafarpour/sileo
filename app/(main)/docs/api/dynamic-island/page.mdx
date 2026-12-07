@@ -26,6 +26,8 @@ import { DynamicIsland } from "sileo";
 - When `expanded` is omitted, the island stays compact and the header is not interactive.
 - The island inherits `dir` from its parent, so RTL layouts work without a separate prop.
 - Expanded content stays mounted while collapsed, so timers and local component state survive a close. It is `inert` and hidden from assistive technology until opened.
+- Short-lived notices can temporarily replace the tab content while the expanded body stays on the activity.
+- `onExitComplete` fires after the exit animation, so the app can reset the activity without racing the collapse.
 - Reduced-motion preferences disable the springs and content movement.
 
 ## Props
@@ -45,6 +47,7 @@ import { DynamicIsland } from "sileo";
       "—",
       "Called when the island wants to open or close",
     ],
+    ["onExitComplete", "() => void", "—", "Called after the island finishes its exit animation"],
     ["offset", "number | string | { top }", "12px", "Distance from the top of the viewport"],
     ["maxWidth", "number", "371", "Maximum expanded width in pixels"],
     ["minWidth", "number", "126", "Minimum compact width in pixels"],
@@ -68,6 +71,19 @@ const [open, setOpen] = useState(false);
   compactLeading={<span>Live</span>}
   expanded={<ActivityDetails />}
 />;
+```
+
+## Exit completion
+
+Keep the confirmation inside the island. Hold the success state for as long as you need, then hide the island; `onExitComplete` lets the app reset when the collapse actually finishes.
+
+```tsx
+<DynamicIsland
+  visible={phase !== "idle"}
+  onExitComplete={() => setPhase("idle")}
+  compactLeading={<span>Trip complete</span>}
+  expanded={<TripSummary />}
+/>
 ```
 
 ## Safe areas
