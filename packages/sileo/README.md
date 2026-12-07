@@ -27,3 +27,23 @@ export default function App() {
 ```
 
 For detailed docs, click here: https://sileo.aaryan.design
+
+### Dynamic Island
+
+An in-app live activity capsule that springs into a card when tapped.
+
+```tsx
+import { DynamicIsland } from "sileo";
+
+export function TripActivity() {
+  return (
+    <DynamicIsland
+      compactLeading={<span>On the way</span>}
+      compactTrailing={<span>04:32</span>}
+      expanded={<TripDetails />}
+    />
+  );
+}
+```
+
+This is a visual component for the app viewport, not an OS-level Live Activity.

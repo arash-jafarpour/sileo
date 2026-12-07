@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { SileoPosition } from "sileo";
 
 import { Button } from "@/components/button";
+import { IslandDemo } from "@/lib/island-demo";
 import { fireToast, PLAYGROUND_BUTTONS } from "@/lib/toast-demos";
 
 const POSITIONS: SileoPosition[] = [
@@ -65,6 +66,12 @@ export default function Playground() {
               {pos}
             </Button>
           ))}
+        </div>
+
+        <div className="w-[80%] border-dashed border-t border-border my-4" />
+
+        <div className="w-full max-w-md px-6">
+          <IslandDemo />
         </div>
 
         <div className="w-[80%] border-dashed border-t border-border my-4" />

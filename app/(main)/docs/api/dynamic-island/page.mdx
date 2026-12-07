@@ -1,0 +1,81 @@
+import { Table } from "@/components/table";
+import { IslandDemo } from "@/lib/island-demo";
+
+# Dynamic Island
+
+An in-app take on the iOS Dynamic Island. A compact capsule sits at the top center of the app, then springs open into a larger card when tapped. Use it for a live activity that should stay visible while the user moves around your app.
+
+This is a visual component, not an OS-level Live Activity. It cannot render on the lock screen or outside the app; that requires a native iOS widget extension.
+
+```tsx
+import { DynamicIsland } from "sileo";
+
+<DynamicIsland
+  compactLeading={<span>On the way</span>}
+  compactTrailing={<span>04:32</span>}
+  expanded={<TripDetails />}
+/>;
+```
+
+<IslandDemo />
+
+## Behavior
+
+- Tap the capsule to expand it. Tap outside the island or press `Escape` to collapse it.
+- `visible` controls whether the island is mounted. It animates in and out instead of popping.
+- When `expanded` is omitted, the island stays compact and the header is not interactive.
+- The island inherits `dir` from its parent, so RTL layouts work without a separate prop.
+- Expanded content stays mounted while collapsed, so timers and local component state survive a close. It is `inert` and hidden from assistive technology until opened.
+- Reduced-motion preferences disable the springs and content movement.
+
+## Props
+
+<Table
+  headers={["Prop", "Type", "Default", "Description"]}
+  rows={[
+    ["visible", "boolean", "true", "Mount and animate the island"],
+    ["compactLeading", "ReactNode", "—", "Content on the leading side of the compact capsule"],
+    ["compactTrailing", "ReactNode", "—", "Content on the trailing side of the compact capsule"],
+    ["expanded", "ReactNode", "—", "Expanded content. Omit to keep the island compact"],
+    ["open", "boolean", "—", "Controlled expanded state"],
+    ["defaultOpen", "boolean", "false", "Initial expanded state when uncontrolled"],
+    [
+      "onOpenChange",
+      "(open: boolean) => void",
+      "—",
+      "Called when the island wants to open or close",
+    ],
+    ["offset", "number | string | { top }", "12px", "Distance from the top of the viewport"],
+    ["maxWidth", "number", "371", "Maximum expanded width in pixels"],
+    ["minWidth", "number", "126", "Minimum compact width in pixels"],
+    ["maxHeight", "number", "420", "Maximum expanded body height in pixels"],
+    ["ariaLabel", "string", "—", "Accessible name for the expand/collapse control"],
+    ["className", "string", "—", "Class name for the fixed host"],
+    ["style", "CSSProperties", "—", "Inline style for the fixed host"],
+  ]}
+/>
+
+## Controlled state
+
+Pass `open` and `onOpenChange` when the expanded state belongs to your app.
+
+```tsx
+const [open, setOpen] = useState(false);
+
+<DynamicIsland
+  open={open}
+  onOpenChange={setOpen}
+  compactLeading={<span>Live</span>}
+  expanded={<ActivityDetails />}
+/>;
+```
+
+## Safe areas
+
+The island is fixed to the viewport, so add the device inset yourself when the app runs edge to edge:
+
+```tsx
+<DynamicIsland offset={{ top: "calc(env(safe-area-inset-top) + 8px)" }} />
+```
+
+In a Capacitor app that publishes its own inset variable, use that variable instead of `env()`.

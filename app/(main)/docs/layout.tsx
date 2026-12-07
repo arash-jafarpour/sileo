@@ -18,6 +18,7 @@ const NAV_ITEMS: NavItem[] = [
     children: [
       { href: "/docs/api", label: "sileo" },
       { href: "/docs/api/toaster", label: "Toaster" },
+      { href: "/docs/api/dynamic-island", label: "Dynamic Island" },
     ],
   },
   {

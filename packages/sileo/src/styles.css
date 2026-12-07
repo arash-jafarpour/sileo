@@ -447,3 +447,155 @@
 [data-sileo-viewport][data-theme="light"] [data-sileo-description] {
   color: rgba(255, 255, 255, 0.5);
 }
+
+/* ------------------------------ Dynamic Island ----------------------------- */
+
+[data-sileo-island] {
+  --sileo-island-height: 37px;
+  position: fixed;
+  top: var(--sileo-island-top, 12px);
+  left: 0;
+  right: 0;
+  z-index: 70;
+  display: flex;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0 12px;
+  pointer-events: none;
+}
+
+[data-sileo-island-presence] {
+  pointer-events: none;
+  transform-origin: top center;
+}
+
+[data-sileo-island-shell] {
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: 44px;
+  background: var(--sileo-island-bg, #0b0b0c);
+  color: var(--sileo-island-fg, #ffffff);
+  box-shadow:
+    0 12px 32px rgb(0 0 0 / 0.18),
+    0 0 0 1px rgb(255 255 255 / 0.06) inset;
+  contain: layout paint;
+  pointer-events: auto;
+  will-change: width, height;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-sileo-island-header] {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--sileo-island-height);
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+[data-sileo-island-header]:disabled {
+  cursor: default;
+}
+
+[data-sileo-island-header]:focus-visible {
+  border-radius: 44px;
+  outline: 2px solid rgb(255 255 255 / 0.6);
+  outline-offset: -2px;
+}
+
+[data-sileo-island-header-content] {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+[data-sileo-island-shell][data-open="true"] [data-sileo-island-header-content] {
+  flex: 1 1 auto;
+  width: 100%;
+  justify-content: space-between;
+}
+
+[data-sileo-island-header][data-slots="1"] {
+  justify-content: center;
+}
+
+[data-sileo-island-shell][data-open="true"] [data-sileo-island-header][data-slots="1"] {
+  justify-content: flex-start;
+}
+
+[data-sileo-island-leading] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+}
+
+[data-sileo-island-leading] > * {
+  min-width: 0;
+}
+
+[data-sileo-island-leading] > :last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[data-sileo-island-trailing] {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 6px;
+  color: rgb(255 255 255 / 0.7);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1;
+}
+
+[data-sileo-island-body] {
+  position: absolute;
+  top: var(--sileo-island-height);
+  left: 0;
+  height: calc(100% - var(--sileo-island-height));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: rgb(255 255 255 / 0.78);
+  font-size: 13px;
+  line-height: 1.4;
+  pointer-events: none;
+  scrollbar-width: thin;
+}
+
+[data-sileo-island-body][data-open="true"] {
+  pointer-events: auto;
+}
+
+[data-sileo-island-body-content] {
+  padding: 0 16px 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-sileo-island-shell] {
+    will-change: auto;
+  }
+}
