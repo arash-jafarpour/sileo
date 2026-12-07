@@ -472,25 +472,30 @@
 [data-sileo-island-shell] {
   position: relative;
   box-sizing: border-box;
-  overflow: hidden;
-  border-radius: 44px;
-  background: var(--sileo-island-bg, #0b0b0c);
+  overflow: visible;
   color: var(--sileo-island-fg, #ffffff);
-  box-shadow:
-    0 12px 32px rgb(0 0 0 / 0.18),
-    0 0 0 1px rgb(255 255 255 / 0.06) inset;
-  contain: layout paint;
-  pointer-events: auto;
+  pointer-events: none;
   will-change: width, height;
   -webkit-tap-highlight-color: transparent;
 }
 
+[data-sileo-island-svg] {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 0;
+  overflow: visible;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
 [data-sileo-island-header] {
-  position: relative;
-  z-index: 1;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 2;
   display: flex;
   align-items: center;
-  width: 100%;
   height: var(--sileo-island-height);
   box-sizing: border-box;
   padding: 0 14px;
@@ -500,7 +505,9 @@
   font: inherit;
   text-align: start;
   cursor: pointer;
+  pointer-events: auto;
   touch-action: manipulation;
+  transform: translateX(-50%);
 }
 
 [data-sileo-island-header]:disabled {
@@ -508,7 +515,7 @@
 }
 
 [data-sileo-island-header]:focus-visible {
-  border-radius: 44px;
+  border-radius: 9999px;
   outline: 2px solid rgb(255 255 255 / 0.6);
   outline-offset: -2px;
 }
@@ -521,20 +528,6 @@
   width: max-content;
   min-width: 0;
   white-space: nowrap;
-}
-
-[data-sileo-island-shell][data-open="true"] [data-sileo-island-header-content] {
-  flex: 1 1 auto;
-  width: 100%;
-  justify-content: space-between;
-}
-
-[data-sileo-island-header][data-slots="1"] {
-  justify-content: center;
-}
-
-[data-sileo-island-shell][data-open="true"] [data-sileo-island-header][data-slots="1"] {
-  justify-content: flex-start;
 }
 
 [data-sileo-island-leading] {
@@ -574,16 +567,25 @@
 [data-sileo-island-body] {
   position: absolute;
   top: var(--sileo-island-height);
+  right: 0;
   left: 0;
+  z-index: 1;
+  width: auto;
   height: calc(100% - var(--sileo-island-height));
+  margin: 0 auto;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+  border-radius: 0 0 44px 44px;
   color: rgb(255 255 255 / 0.78);
   font-size: 13px;
   line-height: 1.4;
   pointer-events: none;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+}
+
+[data-sileo-island-body]::-webkit-scrollbar {
+  display: none;
 }
 
 [data-sileo-island-body][data-open="true"] {
@@ -591,7 +593,7 @@
 }
 
 [data-sileo-island-body-content] {
-  padding: 0 16px 16px;
+  padding: 12px 16px 16px;
 }
 
 @media (prefers-reduced-motion: reduce) {

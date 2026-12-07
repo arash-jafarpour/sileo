@@ -20,11 +20,51 @@ const DEFAULT_MAX_BODY_HEIGHT = 420;
 const VIEWPORT_EDGE = 12;
 const VIEWPORT_BODY_RESERVE = 80;
 const HORIZONTAL_PADDING = 14;
+const TAB_RADIUS = COMPACT_HEIGHT / 2;
+const BODY_RADIUS = 44;
+const NECK_BLUR = 8;
+const NECK_OVERLAP = NECK_BLUR * 3;
+const FILTER_MARGIN = NECK_BLUR * 2 + 56;
 
 const WIDTH_SPRING = { type: "spring" as const, duration: 0.5, bounce: 0.2 };
 const HEIGHT_SPRING = { type: "spring" as const, duration: 0.62, bounce: 0.12 };
+const CARD_HEIGHT_SPRING = { type: "spring" as const, duration: 0.62, bounce: 0 };
 const BODY_SPRING = { type: "spring" as const, duration: 0.45, bounce: 0.15 };
 const ENTRY_SPRING = { type: "spring" as const, duration: 0.55, bounce: 0.22 };
+
+function IslandGooeyDefs({
+  filterId,
+  width,
+  height,
+}: {
+  filterId: string;
+  width: number;
+  height: number;
+}) {
+  return (
+    <defs>
+      <filter
+        id={filterId}
+        filterUnits="userSpaceOnUse"
+        x={-FILTER_MARGIN}
+        y={-FILTER_MARGIN}
+        width={width + FILTER_MARGIN * 2}
+        height={height + FILTER_MARGIN * 2}
+        colorInterpolationFilters="sRGB"
+      >
+        <feGaussianBlur in="SourceGraphic" stdDeviation={NECK_BLUR} result="blur" />
+        <feColorMatrix
+          in="blur"
+          type="matrix"
+          values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -10"
+          result="goo"
+        />
+        <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+        <feDropShadow dx="0" dy="12" stdDeviation="16" floodColor="#000000" floodOpacity="0.18" />
+      </filter>
+    </defs>
+  );
+}
 
 export interface DynamicIslandProps {
   /** Controls whether the island is shown. Defaults to true. */
@@ -67,7 +107,13 @@ function useViewportSize() {
   const [size, setSize] = useState({ width: 0, height: 0 });
 
   useEffect(() => {
-    const update = () => setSize({ width: window.innerWidth, height: window.innerHeight });
+    const update = () => {
+      const root = document.documentElement;
+      setSize({
+        width: root.clientWidth || window.innerWidth,
+        height: root.clientHeight || window.innerHeight,
+      });
+    };
     update();
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
@@ -126,6 +172,7 @@ export function DynamicIsland({
   const [compactWidth, setCompactWidth] = useState(minWidth);
   const [bodyHeight, setBodyHeight] = useState(0);
   const bodyId = useId();
+  const filterId = `sileo-island-${bodyId.replace(/:/g, "")}-goo`;
 
   useLayoutEffect(() => {
     if (open) return;
@@ -133,7 +180,7 @@ export function DynamicIsland({
     if (!el) return;
 
     const measure = () => {
-      const width = Math.ceil(el.getBoundingClientRect().width + HORIZONTAL_PADDING * 2);
+      const width = Math.ceil(el.offsetWidth + HORIZONTAL_PADDING * 2);
       if (width > 0) setCompactWidth((prev) => (prev === width ? prev : width));
     };
 
@@ -159,7 +206,7 @@ export function DynamicIsland({
     if (!el) return;
 
     const measure = () => {
-      const height = Math.ceil(el.getBoundingClientRect().height);
+      const height = Math.ceil(el.offsetHeight);
       setBodyHeight((prev) => (prev === height ? prev : height));
     };
 
@@ -223,9 +270,10 @@ export function DynamicIsland({
   const resolvedBodyHeight = Math.min(bodyHeight, maxBodyHeight);
   const shellWidth = open && expandable ? expandedWidth : resolvedCompactWidth;
   const shellHeight = COMPACT_HEIGHT + (open && expandable ? resolvedBodyHeight : 0);
-  const slotCount =
-    Number(compactLeading !== undefined && compactLeading !== null) +
-    Number(compactTrailing !== undefined && compactTrailing !== null);
+  const pillX = (expandedWidth - resolvedCompactWidth) / 2;
+  const tabHeight =
+    COMPACT_HEIGHT + (open && expandable ? Math.min(NECK_OVERLAP, resolvedBodyHeight) : 0);
+  const bodyTarget = open && expandable ? resolvedBodyHeight : 0;
   const hostStyle = {
     "--sileo-island-height": `${COMPACT_HEIGHT}px`,
     "--sileo-island-top": resolveTop(offset),
@@ -249,17 +297,56 @@ export function DynamicIsland({
               data-expandable={expandable}
               initial={false}
               animate={{ width: shellWidth, height: shellHeight }}
-              transition={reduce ? { duration: 0 } : { width: WIDTH_SPRING, height: HEIGHT_SPRING }}
+              transition={
+                reduce ? { duration: 0 } : { width: WIDTH_SPRING, height: CARD_HEIGHT_SPRING }
+              }
             >
+              <svg
+                data-sileo-island-svg
+                aria-hidden="true"
+                width={expandedWidth}
+                height={shellHeight}
+                viewBox={`0 0 ${expandedWidth} ${shellHeight}`}
+              >
+                <IslandGooeyDefs filterId={filterId} width={expandedWidth} height={shellHeight} />
+                <g filter={`url(#${filterId})`}>
+                  <motion.rect
+                    data-sileo-island-tab
+                    x={pillX}
+                    y={0}
+                    rx={TAB_RADIUS}
+                    ry={TAB_RADIUS}
+                    fill="var(--sileo-island-bg, #0b0b0c)"
+                    initial={false}
+                    animate={{ width: resolvedCompactWidth, height: tabHeight }}
+                    transition={
+                      reduce ? { duration: 0 } : { width: WIDTH_SPRING, height: HEIGHT_SPRING }
+                    }
+                  />
+                  <motion.rect
+                    data-sileo-island-card
+                    x={0}
+                    y={COMPACT_HEIGHT}
+                    width={expandedWidth}
+                    rx={BODY_RADIUS}
+                    ry={BODY_RADIUS}
+                    fill="var(--sileo-island-bg, #0b0b0c)"
+                    initial={false}
+                    animate={{ height: bodyTarget }}
+                    transition={reduce ? { duration: 0 } : CARD_HEIGHT_SPRING}
+                  />
+                </g>
+              </svg>
+
               <button
                 type="button"
                 data-sileo-island-header
-                data-slots={slotCount}
                 aria-label={ariaLabel}
                 aria-expanded={expandable ? open : undefined}
                 aria-controls={expandable ? bodyId : undefined}
                 disabled={!expandable}
                 onClick={toggle}
+                style={{ width: resolvedCompactWidth }}
               >
                 <span ref={headerContentRef} data-sileo-island-header-content>
                   {compactLeading !== undefined && compactLeading !== null && (

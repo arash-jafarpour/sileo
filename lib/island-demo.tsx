@@ -77,19 +77,21 @@ export function IslandDemo() {
             </div>
 
             <div className="flex items-center justify-between gap-3">
-              <span className="text-[11px] text-white/50">{PASSENGERS} passengers · 12 min</span>
-              <div className="flex gap-2">
+              <span className="whitespace-nowrap text-[11px] text-white/50">
+                {PASSENGERS} passengers · 12 min
+              </span>
+              <div className="flex shrink-0 gap-2">
                 <button
                   type="button"
                   onClick={() => setStep((value) => Math.min(STOPS.length - 1, value + 1))}
-                  className="h-7 rounded-full bg-white/10 px-3 text-[11px] font-medium text-white transition-colors hover:bg-white/15 active:scale-95"
+                  className="h-7 whitespace-nowrap rounded-full bg-white/10 px-3 text-[11px] font-medium text-white transition-colors hover:bg-white/15 active:scale-95"
                 >
                   Next stop
                 </button>
                 <button
                   type="button"
                   onClick={stop}
-                  className="h-7 rounded-full bg-white px-3 text-[11px] font-semibold text-black transition-colors hover:bg-white/90 active:scale-95"
+                  className="h-7 whitespace-nowrap rounded-full bg-white px-3 text-[11px] font-semibold text-black transition-colors hover:bg-white/90 active:scale-95"
                 >
                   End
                 </button>
