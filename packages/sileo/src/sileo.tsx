@@ -76,6 +76,23 @@ const STATE_ICON: Record<State, ReactNode> = {
 
 const REGION_SIGMA = 2;
 
+const HOVER_MEDIA_QUERY = "(hover: hover) and (pointer: fine) and (min-width: 640px)";
+
+function useCanHover() {
+  const [canHover, setCanHover] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const query = window.matchMedia(HOVER_MEDIA_QUERY);
+    const update = () => setCanHover(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  return canHover;
+}
+
 const GooeyDefs = memo(function GooeyDefs({
   filterId,
   blur,
@@ -152,6 +169,7 @@ export const Sileo = memo(function Sileo({
   const isLoading = view.state === "loading";
   const open = hasDesc && isExpanded && !isLoading;
   const allowExpand = isLoading ? false : (canExpand ?? (!interruptKey || interruptKey === id));
+  const canHover = useCanHover();
 
   const headerKey = `${view.state}-${view.title}`;
   const filterId = `sileo-gooey-${id}`;
@@ -346,6 +364,9 @@ export const Sileo = memo(function Sileo({
       return;
     }
 
+    // Tap controls expansion on small/touch screens; autopilot would fight it.
+    if (!canHover) return;
+
     if (autoExpandDelayMs == null && autoCollapseDelayMs == null) return;
 
     const expandDelay = autoExpandDelayMs ?? 0;
@@ -365,7 +386,7 @@ export const Sileo = memo(function Sileo({
       if (autoExpandRef.current) clearTimeout(autoExpandRef.current);
       if (autoCollapseRef.current) clearTimeout(autoCollapseRef.current);
     };
-  }, [autoCollapseDelayMs, autoExpandDelayMs, hasDesc, allowExpand, exiting, applied]);
+  }, [autoCollapseDelayMs, autoExpandDelayMs, canHover, hasDesc, allowExpand, exiting, applied]);
 
   /* ------------------------------ Derived values ---------------------------- */
 
@@ -433,17 +454,39 @@ export const Sileo = memo(function Sileo({
   const handleEnter: MouseEventHandler<HTMLButtonElement> = useCallback(
     (e) => {
       onMouseEnter?.(e);
-      if (hasDesc) setIsExpanded(true);
+      if (canHover && hasDesc) setIsExpanded(true);
     },
-    [hasDesc, onMouseEnter],
+    [canHover, hasDesc, onMouseEnter],
   );
 
   const handleLeave: MouseEventHandler<HTMLButtonElement> = useCallback(
     (e) => {
       onMouseLeave?.(e);
-      setIsExpanded(false);
+      if (canHover) setIsExpanded(false);
     },
-    [onMouseLeave],
+    [canHover, onMouseLeave],
+  );
+
+  const handleClick: MouseEventHandler<HTMLButtonElement> = useCallback(
+    (e) => {
+      const keyboard = e.detail === 0;
+      if (!keyboard && canHover) return;
+      if (!hasDesc || isLoading || !allowExpand) return;
+
+      const target = e.target as HTMLElement;
+      if (target.closest("[data-sileo-button]")) return;
+
+      const interactive = target.closest("button, a, input, textarea, select, [role='button']");
+      if (interactive && interactive !== e.currentTarget) return;
+
+      if (!keyboard) {
+        if (!open && !target.closest("[data-sileo-header]")) return;
+        if (open && target.closest("[data-sileo-content]")) return;
+      }
+
+      setIsExpanded((value) => !value);
+    },
+    [allowExpand, canHover, hasDesc, isLoading, open],
   );
 
   const handleTransitionEnd: TransitionEventHandler<HTMLButtonElement> = useCallback(
@@ -542,10 +585,12 @@ export const Sileo = memo(function Sileo({
       data-edge={expand}
       data-position={position}
       data-state={view.state}
+      aria-expanded={hasDesc ? open : undefined}
       className={className}
       style={rootStyle}
       onMouseEnter={handleEnter}
       onMouseLeave={handleLeave}
+      onClick={handleClick}
       onTransitionEnd={handleTransitionEnd}
       onPointerDown={handlePointerDown}
     >
